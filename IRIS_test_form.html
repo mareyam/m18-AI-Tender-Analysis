@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IRIS AI – Test d'envoi d'appel d'offres</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #0f0f1a;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      background: #1a1a2e;
+      border: 1px solid #2a2a4a;
+      border-radius: 16px;
+      padding: 40px;
+      width: 100%;
+      max-width: 560px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+    .logo {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .logo-icon {
+      font-size: 48px;
+      display: block;
+      margin-bottom: 8px;
+    }
+    .logo h1 {
+      color: #7c6af7;
+      font-size: 28px;
+      letter-spacing: 3px;
+      font-weight: 700;
+    }
+    .logo p {
+      color: #666;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+    .field-group {
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      color: #aaa;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    input[type="url"] {
+      width: 100%;
+      background: #0f0f1a;
+      border: 1px solid #2a2a4a;
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input[type="url"]:focus {
+      border-color: #7c6af7;
+    }
+    .drop-zone {
+      border: 2px dashed #2a2a4a;
+      border-radius: 12px;
+      padding: 40px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .drop-zone:hover, .drop-zone.drag-over {
+      border-color: #7c6af7;
+      background: rgba(124,106,247,0.05);
+    }
+    .drop-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+    .drop-icon { font-size: 36px; margin-bottom: 10px; display: block; }
+    .drop-zone p { color: #666; font-size: 14px; }
+    .drop-zone strong { color: #7c6af7; }
+    .file-list {
+      margin-top: 12px;
+      display: none;
+    }
+    .file-item {
+      background: rgba(124,106,247,0.1);
+      border: 1px solid rgba(124,106,247,0.3);
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #ccc;
+    }
+    .file-item span { font-size: 16px; }
+    .btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #7c6af7, #9b59b6);
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 1px;
+      transition: all 0.2s;
+      margin-top: 8px;
+    }
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(124,106,247,0.4);
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .status {
+      display: none;
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    .status.loading {
+      display: block;
+      background: rgba(124,106,247,0.1);
+      border: 1px solid rgba(124,106,247,0.3);
+      color: #7c6af7;
+      text-align: center;
+    }
+    .status.success {
+      display: block;
+      background: rgba(39,174,96,0.1);
+      border: 1px solid rgba(39,174,96,0.3);
+      color: #27ae60;
+    }
+    .status.error {
+      display: block;
+      background: rgba(231,76,60,0.1);
+      border: 1px solid rgba(231,76,60,0.3);
+      color: #e74c3c;
+    }
+    .result-json {
+      background: #0f0f1a;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 12px;
+      font-family: monospace;
+      font-size: 12px;
+      color: #aaa;
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(124,106,247,0.3);
+      border-top-color: #7c6af7;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .steps {
+      background: #0f0f1a;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+    .steps p { color: #555; font-size: 12px; margin-bottom: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+    .step { display: flex; align-items: center; gap: 10px; padding: 4px 0; font-size: 13px; color: #888; }
+    .step-num { background: #1a1a2e; border: 1px solid #2a2a4a; border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; }
+    .timing { text-align: center; font-size: 11px; color: #444; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">
+      <span class="logo-icon">🤖</span>
+      <h1>IRIS AI</h1>
+      <p>Analyse automatique d'appels d'offres • AI Agent + Pinecone</p>
+    </div>
+
+    <div class="steps">
+      <p>Ce qui va se passer</p>
+      <div class="step"><span class="step-num">1</span> Extraction du texte PDF</div>
+      <div class="step"><span class="step-num">2</span> AI Agent analyse le marché (GPT-4o)</div>
+      <div class="step"><span class="step-num">3</span> Indexation dans Pinecone</div>
+      <div class="step"><span class="step-num">4</span> Génération DC1 + DC2 + Proposition</div>
+      <div class="step"><span class="step-num">5</span> Envoi email + enregistrement Google Sheets</div>
+    </div>
+
+    <div class="field-group">
+      <label>🔗 URL du Webhook n8n</label>
+      <input type="url" id="webhookUrl"
+        placeholder="https://your-n8n-instance.com/webhook/iris-tender-upload"
+        value="">
+    </div>
+
+    <div class="field-group">
+      <label>📄 Documents de l'appel d'offres (PDF)</label>
+      <div class="drop-zone" id="dropZone">
+        <input type="file" id="fileInput" accept=".pdf" multiple>
+        <span class="drop-icon">📁</span>
+        <p>Glissez vos PDF ici ou <strong>cliquez pour sélectionner</strong></p>
+        <p style="font-size:11px;color:#444;margin-top:4px">RC, CCAP, CCTP, DPGF, annexes — plusieurs fichiers acceptés</p>
+      </div>
+      <div class="file-list" id="fileList"></div>
+    </div>
+
+    <button class="btn" id="submitBtn" onclick="submitForm()" disabled>
+      🚀 Analyser avec IRIS
+    </button>
+
+    <div class="status" id="status"></div>
+    <div class="timing" id="timing"></div>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const fileList = document.getElementById('fileList');
+    const submitBtn = document.getElementById('submitBtn');
+    const dropZone = document.getElementById('dropZone');
+    const webhookUrl = document.getElementById('webhookUrl');
+
+    // Load saved webhook URL
+    const saved = localStorage.getItem('iris_webhook_url');
+    if (saved) webhookUrl.value = saved;
+    webhookUrl.addEventListener('input', () => {
+      localStorage.setItem('iris_webhook_url', webhookUrl.value);
+      checkReady();
+    });
+
+    // Drag and drop
+    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+    dropZone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropZone.classList.remove('drag-over');
+      const dt = e.dataTransfer;
+      if (dt.files.length) {
+        fileInput.files = dt.files;
+        renderFiles(dt.files);
+      }
+    });
+
+    fileInput.addEventListener('change', () => renderFiles(fileInput.files));
+
+    function renderFiles(files) {
+      fileList.innerHTML = '';
+      fileList.style.display = files.length ? 'block' : 'none';
+      Array.from(files).forEach(f => {
+        const size = (f.size / 1024).toFixed(0);
+        fileList.innerHTML += `<div class="file-item"><span>📄</span> ${f.name} <span style="color:#555;margin-left:auto">${size} KB</span></div>`;
+      });
+      checkReady();
+    }
+
+    function checkReady() {
+      submitBtn.disabled = !(fileInput.files.length > 0 && webhookUrl.value.trim());
+    }
+
+    async function submitForm() {
+      const url = webhookUrl.value.trim();
+      const files = fileInput.files;
+      if (!url || !files.length) return;
+
+      const statusEl = document.getElementById('status');
+      const timingEl = document.getElementById('timing');
+      const start = Date.now();
+
+      submitBtn.disabled = true;
+      statusEl.className = 'status loading';
+      statusEl.innerHTML = `<span class="spinner"></span> Envoi en cours... Traitement AI Agent en cours (peut prendre 30–90 secondes)`;
+      timingEl.textContent = '';
+
+      // Countdown timer
+      const timer = setInterval(() => {
+        const elapsed = Math.round((Date.now() - start) / 1000);
+        timingEl.textContent = `⏱ ${elapsed}s écoulés...`;
+      }, 1000);
+
+      try {
+        const formData = new FormData();
+        Array.from(files).forEach((f, i) => formData.append(`file_${i}`, f, f.name));
+
+        const response = await fetch(url, {
+          method: 'POST',
+          body: formData
+        });
+
+        clearInterval(timer);
+        const elapsed = ((Date.now() - start) / 1000).toFixed(1);
+        timingEl.textContent = `✅ Traitement terminé en ${elapsed}s`;
+
+        const text = await response.text();
+        let parsed;
+        try { parsed = JSON.parse(text); } catch { parsed = { raw: text }; }
+
+        if (response.ok) {
+          statusEl.className = 'status success';
+          statusEl.innerHTML = `
+            <strong>✅ IRIS a traité le dossier avec succès !</strong><br><br>
+            📧 Email envoyé à irisnetclean@gmail.com<br>
+            🧠 Marché indexé dans Pinecone<br>
+            📊 Enregistré dans Google Sheets<br>
+            <div class="result-json">${JSON.stringify(parsed, null, 2)}</div>`;
+        } else {
+          statusEl.className = 'status error';
+          statusEl.innerHTML = `<strong>❌ Erreur HTTP ${response.status}</strong><div class="result-json">${JSON.stringify(parsed, null, 2)}</div>`;
+        }
+      } catch (err) {
+        clearInterval(timer);
+        statusEl.className = 'status error';
+        statusEl.innerHTML = `<strong>❌ Erreur réseau</strong><br>${err.message}<br><br>
+          <em>Vérifiez que le webhook n8n est actif et que l'URL est correcte.</em>`;
+        timingEl.textContent = '';
+      }
+
+      submitBtn.disabled = false;
+    }
+  </script>
+</body>
+</html>
